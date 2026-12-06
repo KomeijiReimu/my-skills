@@ -56,7 +56,7 @@ The following 4 documentation skills include prose constraints for clear, comple
 
 | Skill | When to use it | Deliverable |
 | --- | --- | --- |
-| [`create-readme`](create-readme/SKILL.md) | Create or rewrite a project homepage describing verified core capabilities and essential usage. | `README.md`: purpose, features, installation, quick start, typical usage, configuration, and important limitations. |
+| [`create-readme`](create-readme/SKILL.md) | Create or rewrite a project homepage that presents implemented capabilities and essential usage directly and confidently, without verification-status disclaimers. | `README.md`: purpose, features, installation, quick start, typical usage, configuration, and important limitations. |
 | [`deliverable-document-writer`](deliverable-document-writer/SKILL.md) | Turn notes, drafts, or review material into a document ready to submit or share. | A standalone report, proposal, or complete chapter connecting facts, evidence, and conclusions. |
 | [`project-documentation-generator`](project-documentation-generator/SKILL.md) | Read the repository and explain feature implementation, module interactions, and key code paths. | System-level technical documentation with implementation details, runtime configuration, and Mermaid diagrams; a default filename is `PROJECT_FULL_DOCUMENTATION.md`. |
 | [`paper-reader`](paper-reader/SKILL.md) | Process batches of readable papers through completion, producing sentence-by-sentence Chinese translations, detailed Chinese analyses, or both. | Separate translation and/or analysis files per paper; faithful translations cover sections, figures, formulas, and appendices. |

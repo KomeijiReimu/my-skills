@@ -56,7 +56,7 @@ npx skills add KomeijiReimu/my-skills --skill fkgpt-output-quality
 
 | Skill | 适合什么任务 | 交付内容 |
 | --- | --- | --- |
-| [`create-readme`](create-readme/SKILL.md) | 创建或重写项目首页，介绍已核实的主要功能与使用要点。 | `README.md`：用途、功能、安装、快速上手、典型用法、配置和重要限制。 |
+| [`create-readme`](create-readme/SKILL.md) | 创建或重写项目首页，直接、自信地介绍已实现的主要功能与使用要点，去掉验证状态免责。 | `README.md`：用途、功能、安装、快速上手、典型用法、配置和重要限制。 |
 | [`deliverable-document-writer`](deliverable-document-writer/SKILL.md) | 将笔记、草稿或审阅材料整理成可直接提交、分享的成稿。 | 独立可读的报告、方案或完整章节，连接事实、证据与结论。 |
 | [`project-documentation-generator`](project-documentation-generator/SKILL.md) | 通读仓库，解释功能实现、模块协作与核心代码路径。 | 系统级技术文档，包含实现详解、运行配置和 Mermaid 图，默认文件名如 `PROJECT_FULL_DOCUMENTATION.md`。 |
 | [`paper-reader`](paper-reader/SKILL.md) | 批量精读论文，持续完成整批可读论文的逐句中文翻译、详尽解析或两者。 | 每篇独立生成译文与／或解析；译文忠于原文，覆盖章节、图表、公式和附录。 |
