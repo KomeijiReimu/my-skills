@@ -33,15 +33,13 @@ After installation, name the skill in a supporting agent, for example:
 
 ## Choose by task
 
-### Output control
-
-We recommend enabling automatic use of `fkgpt-output-quality` only for OpenAI’s GPT / ChatGPT models. The skill relies on the model to follow this instruction. With other models, invoke it by name when needed.
+### Product UI copy
 
 | Skill | Purpose and workflow |
 | --- | --- |
-| [`fkgpt-output-quality`](fkgpt-output-quality/SKILL.md) | Before calling a result “unverified,” run the checks you can and report what you find. Remove straw-man rebuttals, irrelevant conditions, and filler from replies, progress updates, and documents. |
+| [`fkgpt-output-quality`](fkgpt-output-quality/SKILL.md) | Write and review user-facing text in components, translations, and dynamic messages as you build or update a UI. Remove development notes, test results, unsolicited reassurances, and redundant explanations. Keep instructions and warnings that help users decide what to do. |
 
-#### Dedicated document-writing improvements
+### Human-facing document creation and editing
 
 The following 4 documentation skills include prose constraints for clear, complete human-facing documents:
 
@@ -51,8 +49,6 @@ The following 4 documentation skills include prose constraints for clear, comple
 - **Complete content.** READMEs cover features and usage, technical documents explain implementation, and translations preserve the original information and meaning.
 - **Corrections in the document.** Deliver the revised text, with identified problems addressed in the file.
 - **Renderable formulas.** Markdown math uses LaTeX: `$...$` inline and standalone `$$...$$` blocks for display equations.
-
-### Human-facing document creation and editing
 
 | Skill | When to use it | Deliverable |
 | --- | --- | --- |
@@ -77,6 +73,18 @@ The following 4 documentation skills include prose constraints for clear, comple
 ## Structure and content examples
 
 The following examples use a fictional checksum tool, import service, and paper excerpts to illustrate each skill's content structure and writing style.
+
+### fkgpt-output-quality: product UI copy
+
+On a CSV import screen, the user's task determines which messages to remove, rewrite, or keep.
+
+| Location | Original text | Action |
+| --- | --- | --- |
+| Below the “Import CSV” button | CSV import has passed compatibility tests. | Remove the note. The button is enough. |
+| Error when the Email column is missing | Import failed: MISSING_COLUMN | Rewrite as “The ‘Email’ column is missing. Add it and import the file again.” |
+| Confirmation dialog for clearing import history | Clearing your history won’t delete imported data. | Keep it. Users need to know what will be deleted. |
+
+See [more UI copy examples](fkgpt-output-quality/references/acceptance-cases.md) (in Chinese).
 
 ### create-readme: a project homepage with complete feature and usage coverage
 
@@ -231,13 +239,7 @@ Extract review-relevant facts from the diff, commits, and project materials, the
 >
 > The regression test asserts that the error for a row with missing columns includes both the row number and field names.
 
-### Output control and Git collaboration examples
-
-`fkgpt-output-quality` removes unnecessary negations, contrasts, and hypothetical conditions appended to an answer. If a release is confirmed for Friday:
-
-| Candidate reply | Corrected reply |
-| --- | --- |
-| Friday, but this does not prove every future release will also be on Friday. | Friday. |
+### git-commit: commits based on the diff
 
 `git-commit` writes from the actual diff. A CSV missing-column fix might produce:
 

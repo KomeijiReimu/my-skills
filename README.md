@@ -33,15 +33,13 @@ npx skills add KomeijiReimu/my-skills --skill fkgpt-output-quality
 
 ## 按任务选择
 
-### 输出管控
-
-建议只为 OpenAI 的 GPT / ChatGPT 系列模型启用 `fkgpt-output-quality` 的自动调用。技能描述中的模型限制由模型自行遵循；使用其他模型时，建议按需点名调用。
+### 产品界面文案
 
 | Skill | 用途与执行方式 |
 | --- | --- |
-| [`fkgpt-output-quality`](fkgpt-output-quality/SKILL.md) | 遇到“尚未验证”等表述时先补做能完成的查证，直接给出结果；清理聊天回复、进度消息和文件文档中的假想反驳、题外条件和套话。 |
+| [`fkgpt-output-quality`](fkgpt-output-quality/SKILL.md) | 实现或修改界面时，检查组件、语言包和动态提示中的用户可见文字。去掉开发备注、测试记录、无源否定和重复解释，保留操作所需的提示和风险告知。 |
 
-#### 文档写作的专门优化
+### 面向人类读者的文档创作与整理
 
 下列 4 个文档类 skill 都内置了文风约束，让面向人类读者的成稿保持清楚、完整：
 
@@ -51,8 +49,6 @@ npx skills add KomeijiReimu/my-skills --skill fkgpt-output-quality
 - **保留完整内容。** README 覆盖功能与使用要点，技术文档解释实现细节，论文译文保留原文信息与含义。
 - **修改落实到正文。** 交付修正后的成稿，问题直接在文件中处理。
 - **公式可渲染。** Markdown 中的数学表达使用 LaTeX：行内 `$...$`，独立公式用单独成段的 `$$...$$`。
-
-### 面向人类读者的文档创作与整理
 
 | Skill | 适合什么任务 | 交付内容 |
 | --- | --- | --- |
@@ -77,6 +73,18 @@ npx skills add KomeijiReimu/my-skills --skill fkgpt-output-quality
 ## 结构与内容示例
 
 以下示例使用虚构的文件校验工具、数据导入服务和论文片段，展示各 skill 对应的内容结构与写作风格。
+
+### fkgpt-output-quality：产品界面文案
+
+以 CSV 导入页为例，结合用户正在做的操作，决定哪些文字该删、该改或该保留。
+
+| 位置 | 原文 | 处理 |
+| --- | --- | --- |
+| 「导入 CSV」按钮下方 | 导入功能已通过兼容性测试。 | 删除说明，只留按钮。 |
+| 文件缺少「邮箱」列时的提示 | 导入失败：MISSING_COLUMN | 改为「缺少“邮箱”列。请补上这一列后重新导入。」 |
+| 清空导入历史的确认框 | 清空历史不会删除已导入的数据。 | 保留，说明操作影响的范围。 |
+
+更多示例见[界面文案案例](fkgpt-output-quality/references/acceptance-cases.md)。
 
 ### create-readme：功能与使用说明完整的项目首页
 
@@ -231,13 +239,7 @@ $$
 >
 > 回归测试覆盖缺列行的错误信息，断言行号与字段名均包含在结果中。
 
-### 输出管控与 Git 协作示例
-
-`fkgpt-output-quality` 删除回答后多余的否定、转折和假想条件。例如已确认发布时间为周五：
-
-| 候选答复 | 修正后 |
-| --- | --- |
-| 周五，但这不能证明未来所有版本也都周五发布。 | 周五。 |
+### git-commit：按变更内容组织提交
 
 `git-commit` 根据真实变更生成提交，例如针对 CSV 缺列处理的修改：
 
