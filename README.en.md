@@ -33,11 +33,11 @@ After installation, name the skill in a supporting agent, for example:
 
 ## Choose by task
 
-### Simplify UI copy
+### Product UI copy
 
 | Skill | Purpose and workflow |
 | --- | --- |
-| [`fkgpt-output-quality`](fkgpt-output-quality/SKILL.md) | Cut redundant explanations and wordy phrasing as you build or update a UI. When users need an explanation, describe what happens in plain language. Skip implementation jargon and unsolicited reassurances. |
+| [`fkgpt-output-quality`](fkgpt-output-quality/SKILL.md) | Keep the information users need as you build or update a UI. Leave clear copy alone, trim wordy text, and rewrite awkward phrasing. Remove an entire explanation only when none of it is useful. |
 
 ### Human-facing document creation and editing
 
@@ -74,15 +74,16 @@ The following 4 documentation skills include prose constraints for clear, comple
 
 The following examples use a fictional checksum tool, import service, and paper excerpts to illustrate each skill's content structure and writing style.
 
-### fkgpt-output-quality: simplify UI copy
+### fkgpt-output-quality: clear, natural UI copy
 
-On a CSV import screen, let the button speak for itself. State the import rules users need in plain language.
+On a CSV import screen, users need to know the row limit. They can do without the test results that follow it.
 
-| Location | Before | After |
-| --- | --- | --- |
-| Below the “Import CSV” button | Click this button to import a CSV file. | Button only |
-| Duplicate handling | The system does not overwrite existing data but instead executes duplicate-skipping logic during import. | Duplicate records are skipped. |
-| Confirmation dialog for clearing import history | Clearing your history won’t delete imported data. | Keep as written. |
+| Location | Before | Action | After |
+| --- | --- | --- | --- |
+| Confirmation dialog for clearing import history | Clearing your history won’t delete imported data. | Keep | Clearing your history won’t delete imported data. |
+| Import limit | Import up to 500 rows at a time. Compatibility tests passed. | Trim | Import up to 500 rows at a time. |
+| Duplicate handling | The system does not overwrite existing data but instead executes duplicate-skipping logic during import. | Rewrite | Duplicate records are skipped during import. |
+| Below the “Import CSV” button | Click this button to import a CSV file. | Remove | Button only |
 
 See [more UI copy examples](fkgpt-output-quality/references/acceptance-cases.md) (in Chinese).
 
