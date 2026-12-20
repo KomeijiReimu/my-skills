@@ -33,11 +33,11 @@ npx skills add KomeijiReimu/my-skills --skill fkgpt-output-quality
 
 ## 按任务选择
 
-### 产品界面文案
+### 精简产品界面文案
 
 | Skill | 用途与执行方式 |
 | --- | --- |
-| [`fkgpt-output-quality`](fkgpt-output-quality/SKILL.md) | 实现或修改界面时，检查组件、语言包和动态提示中的用户可见文字。去掉开发备注、测试记录、无源否定和重复解释，保留操作所需的提示和风险告知。 |
+| [`fkgpt-output-quality`](fkgpt-output-quality/SKILL.md) | 新建或修改界面时，省去多余说明，删掉冗词。必要的提示用用户熟悉的说法讲清动作和结果，去掉内部实现术语和无源否定。 |
 
 ### 面向人类读者的文档创作与整理
 
@@ -74,15 +74,15 @@ npx skills add KomeijiReimu/my-skills --skill fkgpt-output-quality
 
 以下示例使用虚构的文件校验工具、数据导入服务和论文片段，展示各 skill 对应的内容结构与写作风格。
 
-### fkgpt-output-quality：产品界面文案
+### fkgpt-output-quality：精简产品界面文案
 
-以 CSV 导入页为例，结合用户正在做的操作，决定哪些文字该删、该改或该保留。
+以 CSV 导入页为例，按钮下的操作说明可以省去，重复记录的处理规则值得保留。
 
-| 位置 | 原文 | 处理 |
+| 位置 | 原文 | 精简后 |
 | --- | --- | --- |
-| 「导入 CSV」按钮下方 | 导入功能已通过兼容性测试。 | 删除说明，只留按钮。 |
-| 文件缺少「邮箱」列时的提示 | 导入失败：MISSING_COLUMN | 改为「缺少“邮箱”列。请补上这一列后重新导入。」 |
-| 清空导入历史的确认框 | 清空历史不会删除已导入的数据。 | 保留，说明操作影响的范围。 |
+| 「导入 CSV」按钮下方 | 点击此按钮即可导入 CSV 文件。 | 只留按钮 |
+| 重复记录的处理方式 | 系统并非覆盖原有数据，而是在导入过程中执行重复记录跳过逻辑。 | 跳过重复记录。 |
+| 清空导入历史的确认框 | 清空历史不会删除已导入的数据。 | 原样保留 |
 
 更多示例见[界面文案案例](fkgpt-output-quality/references/acceptance-cases.md)。
 

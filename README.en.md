@@ -33,11 +33,11 @@ After installation, name the skill in a supporting agent, for example:
 
 ## Choose by task
 
-### Product UI copy
+### Simplify UI copy
 
 | Skill | Purpose and workflow |
 | --- | --- |
-| [`fkgpt-output-quality`](fkgpt-output-quality/SKILL.md) | Write and review user-facing text in components, translations, and dynamic messages as you build or update a UI. Remove development notes, test results, unsolicited reassurances, and redundant explanations. Keep instructions and warnings that help users decide what to do. |
+| [`fkgpt-output-quality`](fkgpt-output-quality/SKILL.md) | Cut redundant explanations and wordy phrasing as you build or update a UI. When users need an explanation, describe what happens in plain language. Skip implementation jargon and unsolicited reassurances. |
 
 ### Human-facing document creation and editing
 
@@ -74,15 +74,15 @@ The following 4 documentation skills include prose constraints for clear, comple
 
 The following examples use a fictional checksum tool, import service, and paper excerpts to illustrate each skill's content structure and writing style.
 
-### fkgpt-output-quality: product UI copy
+### fkgpt-output-quality: simplify UI copy
 
-On a CSV import screen, the user's task determines which messages to remove, rewrite, or keep.
+On a CSV import screen, let the button speak for itself. State the import rules users need in plain language.
 
-| Location | Original text | Action |
+| Location | Before | After |
 | --- | --- | --- |
-| Below the “Import CSV” button | CSV import has passed compatibility tests. | Remove the note. The button is enough. |
-| Error when the Email column is missing | Import failed: MISSING_COLUMN | Rewrite as “The ‘Email’ column is missing. Add it and import the file again.” |
-| Confirmation dialog for clearing import history | Clearing your history won’t delete imported data. | Keep it. Users need to know what will be deleted. |
+| Below the “Import CSV” button | Click this button to import a CSV file. | Button only |
+| Duplicate handling | The system does not overwrite existing data but instead executes duplicate-skipping logic during import. | Duplicate records are skipped. |
+| Confirmation dialog for clearing import history | Clearing your history won’t delete imported data. | Keep as written. |
 
 See [more UI copy examples](fkgpt-output-quality/references/acceptance-cases.md) (in Chinese).
 
