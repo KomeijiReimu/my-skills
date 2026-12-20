@@ -22,7 +22,7 @@ Install a single skill:
 
 ```bash
 npx skills add KomeijiReimu/my-skills --skill create-readme
-npx skills add KomeijiReimu/my-skills --skill fkgpt-output-quality
+npx skills add KomeijiReimu/my-skills --skill refine-ui-copy
 ```
 
 Source: [`KomeijiReimu/my-skills`](https://github.com/KomeijiReimu/my-skills)
@@ -37,7 +37,7 @@ After installation, name the skill in a supporting agent, for example:
 
 | Skill | Purpose and workflow |
 | --- | --- |
-| [`fkgpt-output-quality`](fkgpt-output-quality/SKILL.md) | Keep the information users need as you build or update a UI. Leave clear copy alone, trim wordy text, and rewrite awkward phrasing. Remove an entire explanation only when none of it is useful. |
+| [`refine-ui-copy`](refine-ui-copy/SKILL.md) | Keep the information users need as you build or update a UI. Leave clear copy alone, trim wordy text, and rewrite awkward phrasing. Remove an entire explanation only when none of it is useful. |
 
 ### Human-facing document creation and editing
 
@@ -74,7 +74,7 @@ The following 4 documentation skills include prose constraints for clear, comple
 
 The following examples use a fictional checksum tool, import service, and paper excerpts to illustrate each skill's content structure and writing style.
 
-### fkgpt-output-quality: clear, natural UI copy
+### refine-ui-copy: clear, natural UI copy
 
 On a CSV import screen, users need to know the row limit. They can do without the test results that follow it.
 
@@ -85,7 +85,7 @@ On a CSV import screen, users need to know the row limit. They can do without th
 | Duplicate handling | The system does not overwrite existing data but instead executes duplicate-skipping logic during import. | Rewrite | Duplicate records are skipped during import. |
 | Below the “Import CSV” button | Click this button to import a CSV file. | Remove | Button only |
 
-See [more UI copy examples](fkgpt-output-quality/references/acceptance-cases.md) (in Chinese).
+See [more UI copy examples](refine-ui-copy/references/acceptance-cases.md) (in Chinese).
 
 ### create-readme: a project homepage with complete feature and usage coverage
 
@@ -255,7 +255,7 @@ Report the row number and missing fields in the import result.
 Each skill has its own directory at the repository root, with `SKILL.md` as its entry file:
 
 ```text
-fkgpt-output-quality/SKILL.md
+refine-ui-copy/SKILL.md
 create-readme/SKILL.md
 deliverable-document-writer/SKILL.md
 git-commit/SKILL.md

@@ -22,7 +22,7 @@ bunx skills add KomeijiReimu/my-skills
 
 ```bash
 npx skills add KomeijiReimu/my-skills --skill create-readme
-npx skills add KomeijiReimu/my-skills --skill fkgpt-output-quality
+npx skills add KomeijiReimu/my-skills --skill refine-ui-copy
 ```
 
 安装来源：[`KomeijiReimu/my-skills`](https://github.com/KomeijiReimu/my-skills)
@@ -37,7 +37,7 @@ npx skills add KomeijiReimu/my-skills --skill fkgpt-output-quality
 
 | Skill | 用途与执行方式 |
 | --- | --- |
-| [`fkgpt-output-quality`](fkgpt-output-quality/SKILL.md) | 新建或修改界面时，保留用户需要的信息。清楚自然的文字原样保留，啰嗦的精简，生硬的改写，整段都多余的说明才删除。 |
+| [`refine-ui-copy`](refine-ui-copy/SKILL.md) | 新建或修改界面时，保留用户需要的信息。清楚自然的文字原样保留，啰嗦的精简，生硬的改写，整段都多余的说明才删除。 |
 
 ### 面向人类读者的文档创作与整理
 
@@ -74,7 +74,7 @@ npx skills add KomeijiReimu/my-skills --skill fkgpt-output-quality
 
 以下示例使用虚构的文件校验工具、数据导入服务和论文片段，展示各 skill 对应的内容结构与写作风格。
 
-### fkgpt-output-quality：让界面文案简洁自然
+### refine-ui-copy：让界面文案简洁自然
 
 在 CSV 导入页上，测试记录可以去掉，和它写在一起的导入上限仍要保留。
 
@@ -85,7 +85,7 @@ npx skills add KomeijiReimu/my-skills --skill fkgpt-output-quality
 | 重复记录的处理方式 | 系统并非覆盖原有数据，而是在导入过程中执行重复记录跳过逻辑。 | 改写 | 导入时跳过重复记录。 |
 | 「导入 CSV」按钮下方 | 点击此按钮即可导入 CSV 文件。 | 删除 | 只留按钮 |
 
-更多示例见[界面文案案例](fkgpt-output-quality/references/acceptance-cases.md)。
+更多示例见[界面文案案例](refine-ui-copy/references/acceptance-cases.md)。
 
 ### create-readme：功能与使用说明完整的项目首页
 
@@ -255,7 +255,7 @@ Report the row number and missing fields in the import result.
 每个 skill 位于仓库根目录下的独立目录中，入口文件统一为 `SKILL.md`：
 
 ```text
-fkgpt-output-quality/SKILL.md
+refine-ui-copy/SKILL.md
 create-readme/SKILL.md
 deliverable-document-writer/SKILL.md
 git-commit/SKILL.md
