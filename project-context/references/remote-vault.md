@@ -94,14 +94,15 @@ python3 -B "$vault" self-check
 python3 -B "$vault" ensure-config --remote "<vault-url>"
 python3 -B "$vault" ensure-vault
 python3 -B "$vault" project-id --project-root "$root"
-python3 -B "$vault" scan --path "$root/.agent-context"
 python3 -B "$vault" status --project-root "$root"
 python3 -B "$vault" diff --project-root "$root"
 python3 -B "$vault" push --project-root "$root"
 python3 -B "$vault" pull --project-root "$root"
 ```
 
-退出码：`0` 成功；`1` 路径检查失败或其他执行错误；`2` 有差异或冲突已停止；`3` 疑似秘密；`4` 缺配置或项目身份。
+个人 Vault 的推送、拉取和双向同步不自动扫描敏感信息。只有用户明确要求检查时，才单独执行 `python3 -B "$vault" scan --path "$root/.agent-context"`。不要自行增加人工审查或确认步骤。
+
+退出码：`0` 成功；`1` 路径检查失败或其他执行错误；`2` 有差异或冲突已停止；`3` 非 UTF-8 文件或单独执行 `scan` 时发现疑似凭据；`4` 缺配置或项目身份。
 
 ## 远程子模式
 
@@ -111,7 +112,7 @@ python3 -B "$vault" pull --project-root "$root"
 |---|---|---|
 | 绑定/初始化记忆库 | `remote-init` | `ensure-config` + `ensure-vault` |
 | 查看差异 | `remote-status` | `status` / `diff` |
-| 推送/导入当前项目 | `remote-push` | 扫描秘密后 `push` |
+| 推送/导入当前项目 | `remote-push` | `push` |
 | 从记忆库恢复到当前项目 | `remote-pull` | 无冲突则 `pull`；有冲突停止 |
 | 双向同步 | `remote-sync` | 先 `status`；仅本地变则 push，仅远程变则 pull，两侧都变则停止 |
 
@@ -122,11 +123,10 @@ python3 -B "$vault" pull --project-root "$root"
 ## 推送规则
 
 1. 只复制当前项目 `.agent-context/`，不要把项目源码、`.env`、锁文件或构建产物放进 Vault。
-2. 推送前扫描秘密；命中则停止。
-3. Vault 提交只包含该项目切片、`registry.yaml` 和必要时的 Vault `README.md`。
-4. 提交信息说明项目 ID，例如 `chore: import github.com/org/repo agent context`。
-5. 只 `git push` Vault 仓库，不要改当前项目仓库的提交。
-6. 同步基线写入 `~/.local/state/opencode/project-context/state.yaml`，不要写入项目文档。
+2. Vault 提交只包含该项目切片、`registry.yaml` 和必要时的 Vault `README.md`。
+3. 提交信息说明项目 ID，例如 `chore: import github.com/org/repo agent context`。
+4. 只 `git push` Vault 仓库，不要改当前项目仓库的提交。
+5. 同步基线写入 `~/.local/state/opencode/project-context/state.yaml`，不要写入项目文档。
 
 ## 拉取规则
 

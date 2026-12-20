@@ -9,6 +9,7 @@ project memory vault / remote context store / pull / push / import.
 from __future__ import annotations
 
 import argparse
+import codecs
 import hashlib
 import os
 import re
@@ -231,16 +232,29 @@ def iter_context_files(root: Path):
         yield path, rel.as_posix()
 
 
-def file_digest(path: Path) -> str:
+def file_digest(path: Path, *, require_utf8: bool = False) -> str:
     hasher = hashlib.sha256()
+    # Validate the source format during hashing, without a second read.
+    decoder = codecs.getincrementaldecoder("utf-8")() if require_utf8 else None
     with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+        while True:
+            chunk = handle.read(1024 * 1024)
+            if decoder is not None:
+                decoder.decode(chunk, final=not chunk)
+            if not chunk:
+                break
             hasher.update(chunk)
     return hasher.hexdigest()
 
 
-def manifest(root: Path) -> dict[str, str]:
-    return {rel: file_digest(path) for path, rel in iter_context_files(root) or []}
+def manifest(root: Path, *, require_utf8: bool = False) -> dict[str, str]:
+    files = {}
+    for path, rel in iter_context_files(root):
+        try:
+            files[rel] = file_digest(path, require_utf8=require_utf8)
+        except UnicodeDecodeError:
+            die(f"拒绝同步非 UTF-8 文件: {rel}", 3)
+    return files
 
 
 def copy_context(src: Path, dst: Path) -> None:
@@ -258,7 +272,7 @@ def scan_path(root: Path) -> list[tuple[str, str, int]]:
         try:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
-            die(f"拒绝同步二进制或非 UTF-8 文件: {rel}", 3)
+            die(f"无法扫描非 UTF-8 文件: {rel}", 3)
         for line_no, line in enumerate(text.splitlines(), 1):
             for name, pattern in SECRET_PATTERNS:
                 if pattern.search(line):
@@ -509,11 +523,7 @@ def cmd_push(args: argparse.Namespace) -> int:
     vault = vault_path_from_config(config)
     if not src.exists():
         die(f"当前项目没有 .agent-context/: {src}")
-    hits = scan_path(src)
-    if hits:
-        print_scan_hits(hits)
-        die("发现疑似秘密凭据，已拒绝推送。", 3)
-    local = manifest(src)
+    local = manifest(src, require_utf8=True)
     remote = manifest(dst)
     if local == remote and vault_has_commits(vault):
         print("远程已是当前项目上下文，无需推送")
@@ -547,15 +557,11 @@ def cmd_pull(args: argparse.Namespace) -> int:
     if not src.exists():
         die(f"记忆库中没有该项目上下文: {project_id}", 4)
     local = manifest(dst)
-    remote = manifest(src)
+    remote = manifest(src, require_utf8=True)
     if local and local != remote and not args.force:
         print("本地与记忆库不一致，已停止。差异：")
         print_diff(changed_files(local, remote))
         return 2
-    hits = scan_path(src)
-    if hits:
-        print_scan_hits(hits)
-        die("记忆库内容含疑似秘密凭据，已拒绝写入项目。", 3)
     copy_context(src, dst)
     if vault_has_commits(vault):
         update_project_state(project_id, current_commit(vault), "pull")
@@ -611,7 +617,7 @@ def build_parser() -> argparse.ArgumentParser:
     project_id_p.add_argument("--project-root")
     project_id_p.set_defaults(func=cmd_project_id)
 
-    scan_p = sub.add_parser("scan")
+    scan_p = sub.add_parser("scan", help="单独检查敏感信息，不随同步自动执行")
     scan_p.add_argument("--path", required=True)
     scan_p.set_defaults(func=cmd_scan)
 

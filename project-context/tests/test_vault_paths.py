@@ -125,6 +125,32 @@ class VaultPathsTest(unittest.TestCase):
         self.cli(self.package, "pull", "--force", "--project-root", self.root)
         self.assertEqual(self.local.read_text(), "updated")
 
+    def test_scan_is_opt_in(self):
+        self.fixture()
+        example = '文档中的占位示例：token = "example-only"\n'
+        self.local.write_text(example, encoding="utf-8")
+        self.cli(self.root, "push")
+        self.assertEqual(self.remote.read_text(encoding="utf-8"), example)
+        self.local.unlink()
+        self.cli(self.root, "pull")
+        self.assertEqual(self.local.read_text(encoding="utf-8"), example)
+
+        scan = subprocess.run(
+            [sys.executable, "-B", SCRIPT, "scan", "--path", self.local.parent],
+            cwd=self.root, env=self.env, text=True, capture_output=True,
+        )
+        self.assertEqual(scan.returncode, 3, scan.stderr)
+        self.assertIn("note.md:1: assignment_secret", scan.stdout)
+        self.assertNotIn("example-only", scan.stdout)
+
+    def test_sync_still_requires_utf8(self):
+        self.fixture()
+        self.local.write_bytes(b"\xff")
+        self.cli(self.root, "push", reject=True)
+        self.local.write_text("local")
+        self.remote.write_bytes(b"\xe4\xb8")
+        self.cli(self.root, "pull", reject=True)
+
     def test_wrong_root(self):
         for target in ("work/packages/demo", "main", "missing"):
             for command in ("push", "pull"):
