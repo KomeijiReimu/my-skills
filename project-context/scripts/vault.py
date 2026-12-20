@@ -18,7 +18,10 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import NoReturn
 from urllib.parse import urlparse
+
+from context_root import context_dir, working_root
 
 
 SECRET_PATTERNS = [
@@ -64,7 +67,7 @@ def eprint(*args) -> None:
     print(*args, file=sys.stderr)
 
 
-def die(message: str, code: int = 1) -> None:
+def die(message: str, code: int = 1) -> NoReturn:
     eprint(message)
     raise SystemExit(code)
 
@@ -171,7 +174,7 @@ def vault_path_from_config(config: dict) -> Path:
 
 
 def projects_prefix(config: dict) -> str:
-    return str(config["store"].get("projects_prefix") or "projects").strip("/")
+    return str(config["store"].get("projects_prefix") or "projects").rstrip("/")
 
 
 def normalize_remote_url(url: str) -> str:
@@ -204,12 +207,16 @@ def detect_project_id(project_root: Path) -> str:
     return normalize_remote_url(result.stdout.strip())
 
 
-def project_context_src(project_root: Path) -> Path:
-    return project_root / ".agent-context"
-
-
 def project_vault_dir(config: dict, project_id: str) -> Path:
-    return vault_path_from_config(config) / projects_prefix(config) / project_id / ".agent-context"
+    root = vault_path_from_config(config)
+    for key in (projects_prefix(config), project_id):
+        for part in key.split("/"):
+            if part in ("", ".", "..", ".git", ".agent-context") or "\\" in part or Path(part).anchor:
+                die(f"无效的 Vault 相对路径: {key}")
+            root /= part
+            if root.is_symlink() or root.resolve() != root:
+                die(f"Vault 项目路径不能经过链接: {root}")
+    return context_dir(root)
 
 
 def iter_context_files(root: Path):
@@ -301,8 +308,10 @@ def vault_has_commits(vault: Path) -> bool:
     return result.returncode == 0
 
 
-def ensure_vault(config: dict) -> Path:
+def ensure_vault(config: dict, project_root: Path) -> Path:
     vault = vault_path_from_config(config)
+    if vault == project_root or project_root in vault.parents or vault in project_root.parents:
+        die(f"Vault 必须独立于当前工作项目: {vault}")
     remote = config["store"]["remote"]
     if not vault.exists():
         vault.parent.mkdir(parents=True, exist_ok=True)
@@ -432,14 +441,14 @@ def cmd_ensure_config(args: argparse.Namespace) -> int:
 
 def cmd_ensure_vault(args: argparse.Namespace) -> int:
     config = load_config(Path(args.config) if args.config else None)
-    vault = ensure_vault(config)
+    vault = ensure_vault(config, working_root())
     ensure_vault_readme(vault)
     print(vault)
     return 0
 
 
 def cmd_project_id(args: argparse.Namespace) -> int:
-    project_root = Path(args.project_root).resolve()
+    project_root = working_root(args.project_root)
     print(detect_project_id(project_root))
     return 0
 
@@ -454,13 +463,21 @@ def cmd_scan(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_diff(args: argparse.Namespace) -> int:
-    config = load_config(Path(args.config) if args.config else None)
-    ensure_vault(config)
-    project_root = Path(args.project_root).resolve()
+def sync_paths(args: argparse.Namespace, *, refresh: bool = False) -> tuple[dict, str, Path, Path]:
+    project_root = working_root(args.project_root)
+    local = context_dir(project_root)
     project_id = args.project_id or detect_project_id(project_root)
-    local = manifest(project_context_src(project_root))
-    remote = manifest(project_vault_dir(config, project_id))
+    config = load_config(Path(args.config) if args.config else None)
+    vault = ensure_vault(config, project_root)
+    if refresh:
+        ff_pull_vault(vault)
+    return config, project_id, local, project_vault_dir(config, project_id)
+
+
+def cmd_diff(args: argparse.Namespace) -> int:
+    _, project_id, local_dir, remote_dir = sync_paths(args)
+    local = manifest(local_dir)
+    remote = manifest(remote_dir)
     diff = changed_files(local, remote)
     print(f"project_id: {project_id}")
     print_diff(diff)
@@ -468,12 +485,8 @@ def cmd_diff(args: argparse.Namespace) -> int:
 
 
 def cmd_status(args: argparse.Namespace) -> int:
-    config = load_config(Path(args.config) if args.config else None)
-    vault = ensure_vault(config)
-    project_root = Path(args.project_root).resolve()
-    project_id = args.project_id or detect_project_id(project_root)
-    local_dir = project_context_src(project_root)
-    remote_dir = project_vault_dir(config, project_id)
+    config, project_id, local_dir, remote_dir = sync_paths(args)
+    vault = vault_path_from_config(config)
     local = manifest(local_dir)
     remote = manifest(remote_dir)
     diff = changed_files(local, remote)
@@ -492,16 +505,10 @@ def cmd_status(args: argparse.Namespace) -> int:
 
 
 def cmd_push(args: argparse.Namespace) -> int:
-    config = load_config(Path(args.config) if args.config else None)
-    vault = ensure_vault(config)
-    ensure_vault_readme(vault)
-    ff_pull_vault(vault)
-    project_root = Path(args.project_root).resolve()
-    src = project_context_src(project_root)
+    config, project_id, src, dst = sync_paths(args, refresh=True)
+    vault = vault_path_from_config(config)
     if not src.exists():
         die(f"当前项目没有 .agent-context/: {src}")
-    project_id = args.project_id or detect_project_id(project_root)
-    dst = project_vault_dir(config, project_id)
     hits = scan_path(src)
     if hits:
         print_scan_hits(hits)
@@ -511,8 +518,9 @@ def cmd_push(args: argparse.Namespace) -> int:
     if local == remote and vault_has_commits(vault):
         print("远程已是当前项目上下文，无需推送")
         return 0
+    ensure_vault_readme(vault)
     copy_context(src, dst)
-    write_registry(config, project_id, source_remote_of(project_root))
+    write_registry(config, project_id, source_remote_of(src.parent))
     rel_dir = f"{projects_prefix(config)}/{project_id}/.agent-context"
     run_git(["add", "--", rel_dir, "registry.yaml", "README.md"], cwd=vault)
     staged = run_git(["diff", "--cached", "--quiet"], cwd=vault, check=False)
@@ -534,13 +542,8 @@ def cmd_push(args: argparse.Namespace) -> int:
 
 
 def cmd_pull(args: argparse.Namespace) -> int:
-    config = load_config(Path(args.config) if args.config else None)
-    vault = ensure_vault(config)
-    ff_pull_vault(vault)
-    project_root = Path(args.project_root).resolve()
-    project_id = args.project_id or detect_project_id(project_root)
-    src = project_vault_dir(config, project_id)
-    dst = project_context_src(project_root)
+    config, project_id, dst, src = sync_paths(args, refresh=True)
+    vault = vault_path_from_config(config)
     if not src.exists():
         die(f"记忆库中没有该项目上下文: {project_id}", 4)
     local = manifest(dst)
@@ -605,7 +608,7 @@ def build_parser() -> argparse.ArgumentParser:
     ensure_vault_p.set_defaults(func=cmd_ensure_vault)
 
     project_id_p = sub.add_parser("project-id")
-    project_id_p.add_argument("--project-root", default=".")
+    project_id_p.add_argument("--project-root")
     project_id_p.set_defaults(func=cmd_project_id)
 
     scan_p = sub.add_parser("scan")
@@ -613,23 +616,23 @@ def build_parser() -> argparse.ArgumentParser:
     scan_p.set_defaults(func=cmd_scan)
 
     diff_p = sub.add_parser("diff")
-    diff_p.add_argument("--project-root", default=".")
+    diff_p.add_argument("--project-root")
     diff_p.add_argument("--project-id")
     diff_p.set_defaults(func=cmd_diff)
 
     status_p = sub.add_parser("status")
-    status_p.add_argument("--project-root", default=".")
+    status_p.add_argument("--project-root")
     status_p.add_argument("--project-id")
     status_p.set_defaults(func=cmd_status)
 
     push_p = sub.add_parser("push")
-    push_p.add_argument("--project-root", default=".")
+    push_p.add_argument("--project-root")
     push_p.add_argument("--project-id")
     push_p.add_argument("--message")
     push_p.set_defaults(func=cmd_push)
 
     pull_p = sub.add_parser("pull")
-    pull_p.add_argument("--project-root", default=".")
+    pull_p.add_argument("--project-root")
     pull_p.add_argument("--project-id")
     pull_p.add_argument("--force", action="store_true")
     pull_p.set_defaults(func=cmd_pull)
@@ -642,7 +645,10 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
-    return args.func(args)
+    try:
+        return args.func(args)
+    except (OSError, ValueError, RuntimeError) as exc:
+        die(str(exc))
 
 
 if __name__ == "__main__":

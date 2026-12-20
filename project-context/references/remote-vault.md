@@ -6,7 +6,7 @@
 ## 三层结构
 
 ```text
-当前项目/.agent-context/          # 项目工作副本，默认仍 gitignore
+当前工作项目根目录/.agent-context/   # 唯一工作副本，默认仍 gitignore
         ↕ 仅显式远程指令时复制
 
 ~/.local/share/opencode/project-context/vault/
@@ -83,22 +83,25 @@ https://github.com/KomeijiReimu/Komei-Agent.git
 
 ## 脚本
 
-机械步骤使用本 skill 的 `scripts/vault.py`。先定位 skill 目录，再执行，不要手写 git clone/rsync 流程。
+先按 `SKILL.md` 的“项目根目录与写入检查”确认当前项目。保持命令工作目录在当前工作项目中，非 Git 项目须在已确认的根目录执行。用技能脚本的绝对路径调用，不要切换到技能安装目录或 Vault，也不要手写 git clone/rsync 流程。
 
-```text
-python3 scripts/vault.py self-check
-python3 scripts/vault.py ensure-config --remote <vault-url>
-python3 scripts/vault.py ensure-vault
-python3 scripts/vault.py project-id --project-root <project>
-python3 scripts/vault.py scan --path <project>/.agent-context
-python3 scripts/vault.py status --project-root <project>
-python3 scripts/vault.py diff --project-root <project>
-python3 scripts/vault.py push --project-root <project>
-python3 scripts/vault.py pull --project-root <project>
-python3 scripts/vault.py pull --project-root <project> --force
+`--project-root` 用于核对已确认的根目录，不能指定其他写入位置。省略时脚本从运行目录识别当前 Git 工作树根，非 Git 项目使用运行目录。以下命令按需选用：
+
+```sh
+vault="<技能目录>/scripts/vault.py"
+root="<当前工作项目根目录>"
+python3 -B "$vault" self-check
+python3 -B "$vault" ensure-config --remote "<vault-url>"
+python3 -B "$vault" ensure-vault
+python3 -B "$vault" project-id --project-root "$root"
+python3 -B "$vault" scan --path "$root/.agent-context"
+python3 -B "$vault" status --project-root "$root"
+python3 -B "$vault" diff --project-root "$root"
+python3 -B "$vault" push --project-root "$root"
+python3 -B "$vault" pull --project-root "$root"
 ```
 
-退出码：`0` 成功；`2` 有差异或冲突已停止；`3` 疑似秘密；`4` 缺配置或项目身份。
+退出码：`0` 成功；`1` 路径检查失败或其他执行错误；`2` 有差异或冲突已停止；`3` 疑似秘密；`4` 缺配置或项目身份。
 
 ## 远程子模式
 
@@ -112,7 +115,7 @@ python3 scripts/vault.py pull --project-root <project> --force
 | 从记忆库恢复到当前项目 | `remote-pull` | 无冲突则 `pull`；有冲突停止 |
 | 双向同步 | `remote-sync` | 先 `status`；仅本地变则 push，仅远程变则 pull，两侧都变则停止 |
 
-`remote-pull` 默认禁止覆盖本地已有且不同的 `.agent-context/`。只有用户明确要求覆盖时才加 `--force`。
+`remote-pull` 默认禁止覆盖本地已有且不同的 `.agent-context/`。只有用户明确要求覆盖时才加 `--force`。该选项不能跳过根目录或链接检查。路径不符时停止，不改用其他目录暂存或恢复。
 
 `remote-sync` 不做自动三方合并。冲突时列出文件并停止。
 
